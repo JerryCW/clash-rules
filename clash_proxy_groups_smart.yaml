@@ -64,15 +64,15 @@ proxy-groups:
     type: select
     proxies: [🚀 默认出口, 🇸🇬 新加坡智能, 🇭🇰 香港智能, 🇯🇵 日本智能, 🇼🇸 台湾智能, 🇺🇸 美国智能]
 
-  # 兼容普通版共用的规则目标；面板无需展示只含一个选项的转接组。
+  # 共享规则使用这些可见的转接组；唯一候选表示该类流量的去向。
   - name: 🎯 全球直连
     type: select
-    hidden: true
+    hidden: false
     proxies: [DIRECT]
 
   - name: 🎥 Netflix
     type: select
-    hidden: true
+    hidden: false
     proxies: [🎬 流媒体]
 
   - name: 🌐 AmazonWork
@@ -82,40 +82,40 @@ proxy-groups:
 
   - name: 💬 即时通讯
     type: select
-    hidden: true
+    hidden: false
     proxies: [🚀 默认出口]
 
   - name: 🌐 社交媒体
     type: select
-    hidden: true
+    hidden: false
     proxies: [🚀 默认出口]
 
   - name: 🛠 开发工具
     type: select
-    hidden: true
+    hidden: false
     proxies: [🚀 默认出口]
 
   - name: 🍎 苹果服务
     type: select
-    hidden: true
+    hidden: false
     proxies: [🚀 默认出口]
 
   - name: Ⓜ️ 微软服务
     type: select
-    hidden: true
+    hidden: false
     proxies: [🚀 默认出口]
 
   - name: 🇬 谷歌服务
     type: select
-    hidden: true
+    hidden: false
     proxies: [🚀 默认出口]
 
   - name: ♻️ 自动选择
     type: select
-    hidden: true
+    hidden: false
     proxies: [🚀 默认出口]
 
   - name: 🐟 漏网之鱼
     type: select
-    hidden: true
+    hidden: false
     proxies: [🚀 默认出口]
