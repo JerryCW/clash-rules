@@ -1,200 +1,121 @@
-# ============================================
-# 代理分组配置 - Smart Groups 版本
-# 适配新订阅格式：[Hy2]/[vless] 协议节点
-# 地区组内 Extreme 权重为 2；自动选择先尝试跨地区 Extreme 池，无匹配则回退。
-# ============================================
-
+# 入口选地区，地区内按表现选节点。Extreme 只加权，不单独成组。
 proxy-groups:
-  # ============ 智能地区分组 ============
-  - name: 🇭🇰 香港智能
-    type: smart
-    uselightgbm: true
-    collectdata: false
-    policy-priority: "Extreme:2"
-    url: https://cp.cloudflare.com/generate_204
-    interval: 300
-    per-asn: true
-    sample-rate: 1
-    include-all: true
-    filter: "(?i)HK"
+  - name: 🚀 默认出口
+    type: select
+    proxies: [♻️ 自动回退, 🇸🇬 新加坡智能, 🇭🇰 香港智能, 🇯🇵 日本智能, 🇼🇸 台湾智能, 🇺🇸 美国智能, GY-Private]
 
-  - name: 🇺🇸 美国智能
-    type: smart
-    uselightgbm: true
-    collectdata: false
-    policy-priority: "Extreme:2"
+  # fallback 看健康状态，不跨地区比延迟。优先新加坡。
+  - name: ♻️ 自动回退
+    type: fallback
     url: https://cp.cloudflare.com/generate_204
     interval: 300
-    per-asn: true
-    sample-rate: 1
-    include-all: true
-    filter: "(?i)US"
-
-  - name: 🇯🇵 日本智能
-    type: smart
-    uselightgbm: true
-    collectdata: false
-    policy-priority: "Extreme:2"
-    url: https://cp.cloudflare.com/generate_204
-    interval: 300
-    per-asn: true
-    sample-rate: 1
-    include-all: true
-    filter: "(?i)(JP|Japan)"
+    proxies: [🇸🇬 新加坡智能, 🇭🇰 香港智能, 🇯🇵 日本智能, 🇼🇸 台湾智能, 🇺🇸 美国智能, GY-Private]
 
   - name: 🇸🇬 新加坡智能
     type: smart
-    uselightgbm: true
-    collectdata: false
-    policy-priority: "Extreme:2"
-    url: https://cp.cloudflare.com/generate_204
-    interval: 300
-    per-asn: true
-    sample-rate: 1
     include-all: true
     filter: "(?i)SG"
+    policy-priority: "Extreme:2"
+    uselightgbm: true
+    collectdata: false
+
+  - name: 🇭🇰 香港智能
+    type: smart
+    include-all: true
+    filter: "(?i)HK"
+    policy-priority: "Extreme:2"
+    uselightgbm: true
+    collectdata: false
+
+  - name: 🇯🇵 日本智能
+    type: smart
+    include-all: true
+    filter: "(?i)(JP|Japan)"
+    policy-priority: "Extreme:2"
+    uselightgbm: true
+    collectdata: false
 
   - name: 🇼🇸 台湾智能
     type: smart
-    uselightgbm: true
-    collectdata: false
-    policy-priority: "Extreme:2;Ultimate:1;Dynamic:0.5"
-    url: https://cp.cloudflare.com/generate_204
-    interval: 300
-    per-asn: true
-    sample-rate: 1
     include-all: true
     filter: "(?i)TW"
+    policy-priority: "Extreme:2;Ultimate:1;Dynamic:0.5"
+    uselightgbm: true
+    collectdata: false
 
-  - name: ⚡ Extreme 优先
+  - name: 🇺🇸 美国智能
     type: smart
     include-all: true
-    filter: "(?i)Extreme"
+    filter: "(?i)US"
+    policy-priority: "Extreme:2"
+    uselightgbm: true
     collectdata: false
-    url: https://cp.cloudflare.com/generate_204
-    interval: 300
 
-  # ============ 主要选择组 ============
-  - name: 🚀 手动选择
+  # 默认跟随统一出口；手选某个地区只影响该业务。
+  - name: 🤖 AI服务
     type: select
-    proxies: [🇭🇰 香港智能, 🇺🇸 美国智能, 🇸🇬 新加坡智能, 🇯🇵 日本智能, 🇼🇸 台湾智能, GY-Private]
+    proxies: [🚀 默认出口, 🇸🇬 新加坡智能, 🇺🇸 美国智能, 🇯🇵 日本智能]
 
-  - name: ♻️ 自动选择
-    type: fallback
-    url: https://cp.cloudflare.com/generate_204
-    interval: 300
-    tolerance: 100
-    proxies: [⚡ Extreme 优先, 🇭🇰 香港智能, 🇸🇬 新加坡智能, 🇯🇵 日本智能, 🇺🇸 美国智能, 🇼🇸 台湾智能, GY-Private]
-
-  # ============ 应用专用分组 ============
-  - name: 💬 即时通讯
-    type: select
-    proxies: [♻️ 自动选择, 🇭🇰 香港智能, 🇺🇸 美国智能, 🇸🇬 新加坡智能, 🇯🇵 日本智能, 🇼🇸 台湾智能, 🎯 全球直连]
-
-  - name: 🌐 社交媒体
-    type: select
-    proxies: [♻️ 自动选择, 🇭🇰 香港智能, 🇺🇸 美国智能, 🇸🇬 新加坡智能, 🇯🇵 日本智能, 🇼🇸 台湾智能, 🎯 全球直连]
-
-  - name: 🚀 GitHub
-    type: select
-    proxies: [♻️ 自动选择, 🇭🇰 香港智能, 🇺🇸 美国智能, 🇸🇬 新加坡智能, 🇯🇵 日本智能, 🇼🇸 台湾智能, 🎯 全球直连]
-
-  # 共享分流规则直接引用这三个分类。
   - name: 🎬 流媒体
     type: select
-    proxies: [🌎 国外媒体]
-
-  - name: 🛠 开发工具
-    type: select
-    proxies: [♻️ 自动选择, 🚀 手动选择]
+    proxies: [🚀 默认出口, 🇭🇰 香港智能, 🇼🇸 台湾智能, 🇯🇵 日本智能, 🇸🇬 新加坡智能, 🇺🇸 美国智能]
 
   - name: 🎮 游戏
     type: select
-    proxies: [🎮 游戏平台]
+    proxies: [🚀 默认出口, 🇸🇬 新加坡智能, 🇭🇰 香港智能, 🇯🇵 日本智能, 🇼🇸 台湾智能, 🇺🇸 美国智能]
 
-  # ============ AI 服务分组 ============
-  - name: 🤖 ChatGPT
-    type: fallback
-    url: https://cp.cloudflare.com/generate_204
-    interval: 300
-    tolerance: 100
-    proxies: [🇸🇬 新加坡智能, 🇺🇸 美国智能, 🇯🇵 日本智能, 🎯 全球直连]
-
-  - name: 🤖 Copilot
-    type: fallback
-    url: https://cp.cloudflare.com/generate_204
-    interval: 300
-    tolerance: 100
-    proxies: [🇸🇬 新加坡智能, 🇺🇸 美国智能, 🇯🇵 日本智能, 🎯 全球直连]
-
-  - name: 🤖 AI服务
-    type: fallback
-    url: https://cp.cloudflare.com/generate_204
-    interval: 300
-    tolerance: 100
-    proxies: [🇸🇬 新加坡智能, 🇺🇸 美国智能, 🇯🇵 日本智能, 🎯 全球直连]
-
-  # ============ 流媒体 & 其他 ============
-  - name: 🎶 TikTok
+  # 兼容普通版共用的规则目标；面板无需展示只含一个选项的转接组。
+  - name: 🎯 全球直连
     type: select
-    proxies: [♻️ 自动选择, 🚀 手动选择, 🇭🇰 香港智能, 🇺🇸 美国智能, 🇸🇬 新加坡智能, 🇯🇵 日本智能, 🇼🇸 台湾智能]
-
-  - name: 📹 YouTube
-    type: select
-    proxies: [♻️ 自动选择, 🚀 手动选择, 🇭🇰 香港智能, 🇺🇸 美国智能, 🇸🇬 新加坡智能, 🇯🇵 日本智能, 🇼🇸 台湾智能]
+    hidden: true
+    proxies: [DIRECT]
 
   - name: 🎥 Netflix
     type: select
-    proxies: [🇭🇰 香港智能, 🇺🇸 美国智能, 🇸🇬 新加坡智能, 🇯🇵 日本智能, 🇼🇸 台湾智能, GY-Private]
-
-  - name: 🎥 DisneyPlus
-    type: select
-    proxies: [♻️ 自动选择, 🇭🇰 香港智能, 🇺🇸 美国智能, 🇸🇬 新加坡智能, 🇯🇵 日本智能, 🇼🇸 台湾智能, 🎯 全球直连]
-
-  - name: 🎻 Spotify
-    type: select
-    proxies: [♻️ 自动选择, 🇭🇰 香港智能, 🇺🇸 美国智能, 🇸🇬 新加坡智能, 🇯🇵 日本智能, 🇼🇸 台湾智能, 🎯 全球直连]
-
-  - name: 📺 Bahamut
-    type: select
-    proxies: [🇼🇸 台湾智能, 🚀 手动选择, 🎯 全球直连]
-
-  - name: 🎮 Steam
-    type: select
-    proxies: [♻️ 自动选择, 🇭🇰 香港智能, 🇺🇸 美国智能, 🇸🇬 新加坡智能, 🇯🇵 日本智能, 🇼🇸 台湾智能, 🎯 全球直连]
-
-  - name: 🎮 游戏平台
-    type: select
-    proxies: [♻️ 自动选择, 🇭🇰 香港智能, 🇺🇸 美国智能, 🇸🇬 新加坡智能, 🇯🇵 日本智能, 🇼🇸 台湾智能, 🎯 全球直连]
-
-  - name: 🍎 苹果服务
-    type: select
-    proxies: [♻️ 自动选择, 🇭🇰 香港智能, 🇺🇸 美国智能, 🇸🇬 新加坡智能, 🇯🇵 日本智能, 🇼🇸 台湾智能, 🎯 全球直连]
-
-  - name: Ⓜ️ 微软服务
-    type: select
-    proxies: [♻️ 自动选择, 🇭🇰 香港智能, 🇺🇸 美国智能, 🇸🇬 新加坡智能, 🇯🇵 日本智能, 🇼🇸 台湾智能, 🎯 全球直连]
-
-  - name: 🇬 谷歌服务
-    type: select
-    proxies: [♻️ 自动选择, 🇭🇰 香港智能, 🇺🇸 美国智能, 🇸🇬 新加坡智能, 🇯🇵 日本智能, 🇼🇸 台湾智能, 🎯 全球直连]
-
-  - name: 🌎 国外媒体
-    type: select
-    proxies: [♻️ 自动选择, 🇭🇰 香港智能, 🇺🇸 美国智能, 🇸🇬 新加坡智能, 🇯🇵 日本智能, 🇼🇸 台湾智能, 🎯 全球直连]
-
-  - name: 🔀 非标端口
-    type: select
-    proxies: [♻️ 自动选择, 🚀 手动选择, 🎯 全球直连]
-
-  - name: 🐟 漏网之鱼
-    type: select
-    proxies: [♻️ 自动选择, 🎯 全球直连]
+    hidden: true
+    proxies: [🎬 流媒体]
 
   - name: 🌐 AmazonWork
     type: select
-    proxies: [🎯 全球直连]
-
-  - name: 🎯 全球直连
-    type: select
+    hidden: true
     proxies: [DIRECT]
+
+  - name: 💬 即时通讯
+    type: select
+    hidden: true
+    proxies: [🚀 默认出口]
+
+  - name: 🌐 社交媒体
+    type: select
+    hidden: true
+    proxies: [🚀 默认出口]
+
+  - name: 🛠 开发工具
+    type: select
+    hidden: true
+    proxies: [🚀 默认出口]
+
+  - name: 🍎 苹果服务
+    type: select
+    hidden: true
+    proxies: [🚀 默认出口]
+
+  - name: Ⓜ️ 微软服务
+    type: select
+    hidden: true
+    proxies: [🚀 默认出口]
+
+  - name: 🇬 谷歌服务
+    type: select
+    hidden: true
+    proxies: [🚀 默认出口]
+
+  - name: ♻️ 自动选择
+    type: select
+    hidden: true
+    proxies: [🚀 默认出口]
+
+  - name: 🐟 漏网之鱼
+    type: select
+    hidden: true
+    proxies: [🚀 默认出口]
