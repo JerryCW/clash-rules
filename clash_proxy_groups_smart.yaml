@@ -1,7 +1,7 @@
 # ============================================
 # 代理分组配置 - Smart Groups 版本
 # 适配新订阅格式：[Hy2]/[vless] 协议节点
-# 特点：智能分组，自动选择最优节点
+# 地区组内 Extreme 权重为 2；自动选择先尝试跨地区 Extreme 池，无匹配则回退。
 # ============================================
 
 proxy-groups:
@@ -9,8 +9,8 @@ proxy-groups:
   - name: 🇭🇰 香港智能
     type: smart
     uselightgbm: true
-    collectdata: true
-    strategy: sticky-sessions
+    collectdata: false
+    policy-priority: "Extreme:2"
     url: https://cp.cloudflare.com/generate_204
     interval: 300
     per-asn: true
@@ -21,8 +21,8 @@ proxy-groups:
   - name: 🇺🇸 美国智能
     type: smart
     uselightgbm: true
-    collectdata: true
-    strategy: sticky-sessions
+    collectdata: false
+    policy-priority: "Extreme:2"
     url: https://cp.cloudflare.com/generate_204
     interval: 300
     per-asn: true
@@ -33,20 +33,20 @@ proxy-groups:
   - name: 🇯🇵 日本智能
     type: smart
     uselightgbm: true
-    collectdata: true
-    strategy: sticky-sessions
+    collectdata: false
+    policy-priority: "Extreme:2"
     url: https://cp.cloudflare.com/generate_204
     interval: 300
     per-asn: true
     sample-rate: 1
     include-all: true
-    filter: "(?i)Japan"
+    filter: "(?i)(JP|Japan)"
 
   - name: 🇸🇬 新加坡智能
     type: smart
     uselightgbm: true
-    collectdata: true
-    strategy: sticky-sessions
+    collectdata: false
+    policy-priority: "Extreme:2"
     url: https://cp.cloudflare.com/generate_204
     interval: 300
     per-asn: true
@@ -57,15 +57,22 @@ proxy-groups:
   - name: 🇼🇸 台湾智能
     type: smart
     uselightgbm: true
-    collectdata: true
-    strategy: sticky-sessions
-    policy-priority: "Ultimate:1;Dynamic:0.5"
+    collectdata: false
+    policy-priority: "Extreme:2;Ultimate:1;Dynamic:0.5"
     url: https://cp.cloudflare.com/generate_204
     interval: 300
     per-asn: true
     sample-rate: 1
     include-all: true
     filter: "(?i)TW"
+
+  - name: ⚡ Extreme 优先
+    type: smart
+    include-all: true
+    filter: "(?i)Extreme"
+    collectdata: false
+    url: https://cp.cloudflare.com/generate_204
+    interval: 300
 
   # ============ 主要选择组 ============
   - name: 🚀 手动选择
@@ -77,7 +84,7 @@ proxy-groups:
     url: https://cp.cloudflare.com/generate_204
     interval: 300
     tolerance: 100
-    proxies: [🇭🇰 香港智能, 🇸🇬 新加坡智能, 🇯🇵 日本智能, 🇺🇸 美国智能, 🇼🇸 台湾智能, GY-Private]
+    proxies: [⚡ Extreme 优先, 🇭🇰 香港智能, 🇸🇬 新加坡智能, 🇯🇵 日本智能, 🇺🇸 美国智能, 🇼🇸 台湾智能, GY-Private]
 
   # ============ 应用专用分组 ============
   - name: 💬 即时通讯
@@ -91,6 +98,19 @@ proxy-groups:
   - name: 🚀 GitHub
     type: select
     proxies: [♻️ 自动选择, 🇭🇰 香港智能, 🇺🇸 美国智能, 🇸🇬 新加坡智能, 🇯🇵 日本智能, 🇼🇸 台湾智能, 🎯 全球直连]
+
+  # 共享分流规则直接引用这三个分类。
+  - name: 🎬 流媒体
+    type: select
+    proxies: [🌎 国外媒体]
+
+  - name: 🛠 开发工具
+    type: select
+    proxies: [♻️ 自动选择, 🚀 手动选择]
+
+  - name: 🎮 游戏
+    type: select
+    proxies: [🎮 游戏平台]
 
   # ============ AI 服务分组 ============
   - name: 🤖 ChatGPT
